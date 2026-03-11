@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <!-- ============================================================
+         Changeset 001: Create device_note table
+         NOTE: No foreign key to 'device' table as per assumption
+               (device table may not exist in target environment).
+               This assumption is documented in README.md.
+         ============================================================ -->
+    <changeSet id="001" author="assessment">
+
+        <createTable tableName="device_note">
+
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_device_note"/>
+            </column>
+
+            <column name="device_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="note" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_by" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+
+        </createTable>
+
+        <!-- Index for faster lookups by device_id -->
+        <createIndex tableName="device_note" indexName="idx_device_note_device_id">
+            <column name="device_id"/>
+        </createIndex>
+
+        <!-- Index to support ORDER BY created_at DESC efficiently -->
+        <createIndex tableName="device_note" indexName="idx_device_note_created_at">
+            <column name="device_id"/>
+            <column name="created_at" descending="true"/>
+        </createIndex>
+
+    </changeSet>
+
+</databaseChangeLog>
